@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Netwerk · Supply-chain intelligence</title>
+<meta name="description" content="Netwerk maps India's energy-transition supply chain and calculates how every new rule affects each company.">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident, precise, defence-grade calm; an intelligence product, not a brochure
+   IDEA: the brand mark itself, a dotted triangle of entities, as the map
+   PICTURE: the Netwerk logo, a dotted triangle with a lit bell curve across the base
+   COLOUR and TYPE: white ground, ink type, one signal blue; Schibsted Grotesk
+   LAYOUT: hero with mark right, live example strip, four entry cards, method, audiences, access form, footer */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--ink:light-dark(#0b0b0c,#f1f1ef);--mute:light-dark(#5b5f66,#9ba0a8);--line:light-dark(#e5e6e9,#262a30);--panel:light-dark(#f6f7f8,#16181b);--acc:#2b59ff;--down:#e0562b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(28px,5vw,72px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.02em;text-decoration:none}.brand svg{width:26px;height:24px}
+nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;align-items:center}nav a{font-size:15px;color:var(--mute);text-decoration:none;padding:9px 10px;border-radius:8px}nav a:hover{color:var(--ink)}
+.cta{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:9px;font-weight:600;text-decoration:none;border:1px solid var(--ink);font-size:16px}
+.cta.p{background:var(--acc);border-color:var(--acc);color:#fff}nav .cta{min-height:40px;font-size:14px;padding:0 14px;color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+.kick{font-size:14px;color:var(--mute);margin:0 0 10px}
+h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;margin:0 0 18px;text-wrap:balance}
+.lede{font-size:18px;max-width:60ch;margin:0 0 26px;color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.mark img{width:100%;height:auto;display:block;max-width:560px;margin-inline:auto}
+.dot{fill:var(--line)}.dot.on{fill:var(--ink)}.dot.b{fill:var(--acc)}.lk{stroke:var(--acc);stroke-width:1.4;opacity:0;transition:opacity .8s}.lk.on{opacity:.75}
+.live{background:var(--ink);color:var(--bg)}
+.live .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
+.live h2{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0 0 12px}.live p{margin:0 0 18px;opacity:.8;max-width:60ch}
+.live .cta{border-color:var(--bg);color:var(--bg)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{border:1px solid color-mix(in srgb,var(--bg) 25%,transparent);border-radius:10px;padding:16px}.stats b{display:block;font-size:40px;line-height:1}.stats span{font-size:14px;opacity:.75}
+h2.t{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0 0 8px}.sub{color:var(--mute);margin:0 0 24px;max-width:65ch}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px;text-decoration:none;min-height:230px;background:var(--bg);transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--ink);transform:translateY(-2px)}.card svg{width:56px;height:56px;color:var(--acc)}
+.card strong{font-size:19px}.card span{color:var(--mute);font-size:15px}.card em{margin-top:auto;font-style:normal;font-weight:600;color:var(--acc);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;counter-reset:s}
+.steps div{border-top:2px solid var(--ink);padding-top:16px}.steps b{font-size:19px;display:block;margin-bottom:6px}.steps p{margin:0;color:var(--mute)}
+.aud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.aud div{background:var(--panel);border-radius:12px;padding:20px}.aud b{font-size:18px}.aud p{margin:8px 0 0;color:var(--mute);font-size:15px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:760px}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
+input,select{font:inherit;font-size:16px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+form .cta{grid-column:1/-1;justify-self:start;cursor:pointer}
+#done{display:none;grid-column:1/-1;background:var(--panel);border-radius:10px;padding:16px}
+#done button{font:inherit;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+footer{border-top:1px solid var(--line)}footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:980px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.hero,.live .wrap{grid-template-columns:1fr}.mark{max-width:440px}.steps,.aud{grid-template-columns:1fr}}
+@media(max-width:600px){.cards,form{grid-template-columns:1fr}nav{margin-left:0;width:100%}.stats b{font-size:32px}}
+
+.brand img{width:30px;height:auto;display:block}.lm-d{display:none!important}@media(prefers-color-scheme:dark){.lm-l{display:none!important}.lm-d{display:block!important}}:root[data-theme=light] .lm-l{display:block!important}:root[data-theme=light] .lm-d{display:none!important}:root[data-theme=dark] .lm-l{display:none!important}:root[data-theme=dark] .lm-d{display:block!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="index.html"><img class="lm-l" src="assets/logo-light-128.png" alt="" width="30" height="26"><img class="lm-d" src="assets/logo-dark-128.png" alt="" width="30" height="26">NETWERK</a>
+  <nav aria-label="Site"><a href="ecosystem.html#bms">Ecosystem</a><a href="ecosystem.html#impact">Impact analysis</a><a href="city.html">Energy city</a><a href="explorer.html">3D explorer</a><a class="cta p" href="#access">Request access</a></nav>
+</div></header>
+
+<section class="band"><div class="wrap hero">
+  <div>
+    <p class="kick">Supply-chain intelligence for India's energy transition</p>
+    <h1>See who makes what, who buys it, and what changes when the rules do</h1>
+    <p class="lede">Netwerk maps suppliers, customers, standards and policy across EVs, storage and power electronics, then calculates how each new rule affects every company in the chain.</p>
+    <div class="row"><a class="cta p" href="ecosystem.html">Explore the ecosystem →</a><a class="cta" href="ecosystem.html#impact">See impact analysis</a></div>
+  </div>
+  <div class="mark"><img class="lm-l" src="assets/logo-light-1000.png" alt="Netwerk logo: a dotted triangle with a lit bell curve across its base" width="1000" height="880"><img class="lm-d" src="assets/logo-dark-1000.png" alt="Netwerk logo" width="1000" height="880"></div>
+</div></section>
+
+<section class="band live"><div class="wrap">
+  <div>
+    <p class="kick" style="color:inherit;opacity:.7">Live example · Reported 8 Sep 2026</p>
+    <h2>AIS-156 Amendment 5 put Bluetooth BMS under cybersecurity tests. Netwerk scored who is exposed.</h2>
+    <p>The engine traces the rule to every BMS source, OEM, pack maker, fleet, test lab and chip vendor in the graph, shows each factor behind the score, and lists the technologies and providers that pass each test.</p>
+    <a class="cta" href="ecosystem.html#impact">Open the analysis →</a>
+  </div>
+  <div class="stats"><div><b>17</b><span>companies scored</span></div><div><b style="color:#ff8a5c">2</b><span>high exposure</span></div><div><b style="color:#8fa8ff">8</b><span>solution providers</span></div></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 class="t">Four ways in</h2><p class="sub">Each view is a working prototype built on public sources. The deep path today is 2W EV → battery pack → BMS.</p>
+  <div class="cards">
+    <a class="card" href="ecosystem.html"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="28" cy="28" r="7" fill="currentColor"/><circle cx="10" cy="12" r="4"/><circle cx="46" cy="12" r="4"/><circle cx="10" cy="44" r="4"/><circle cx="46" cy="44" r="4"/><path d="M14 15l9 8M42 15l-9 8M14 41l9-8M42 41l-9-8"/></svg><strong>Ecosystem drill-down</strong><span>From application to system to part, then a knowledge graph of policy, standards, suppliers and customers.</span><em>Open →</em></a>
+    <a class="card" href="ecosystem.html#impact"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 46h44"/><rect x="10" y="30" width="7" height="16" fill="currentColor"/><rect x="24" y="20" width="7" height="26" fill="currentColor"/><rect x="38" y="8" width="7" height="38" fill="currentColor"/></svg><strong>Impact analysis</strong><span>A rule changes; Netwerk calculates who is exposed, who benefits and why, factor by factor.</span><em>Open →</em></a>
+    <a class="card" href="city.html"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 48h48M10 48V24h10v24M24 48V10h10v38M38 48V30h10v18"/></svg><strong>Energy city</strong><span>Every battery application in one illustrated city, from wind farms to rockets.</span><em>Open →</em></a>
+    <a class="card" href="explorer.html"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M28 6l20 11v22L28 50 8 39V17z"/><path d="M8 17l20 11 20-11M28 28v22"/></svg><strong>3D battery explorer</strong><span>The battery value chain from mine to recycling as an interactive 3D model.</span><em>Open →</em></a>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2 class="t">How Netwerk works</h2><p class="sub">A knowledge graph of companies, products, rules and relationships, with every fact traceable.</p>
+  <div class="steps">
+    <div><b>Map</b><p>Collect public filings, standards, news and supplier input, and resolve them into companies, products and who-supplies-whom links.</p></div>
+    <div><b>Verify</b><p>Tag each fact as official, company, press or estimate, and show the source. Missing data is flagged, never guessed.</p></div>
+    <div><b>Act</b><p>Discover suppliers, compare capabilities, and run impact analysis whenever a policy, standard or market event lands.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 class="t">Built for</h2><p class="sub">India first, for domestic and global companies building or buying here.</p>
+  <div class="aud">
+    <div><b>Procurement and engineering</b><p>Find qualified suppliers by part, capability and certification, and see who else they supply.</p></div>
+    <div><b>Suppliers</b><p>Get found by the right buyers and see where demand is moving before RFQs arrive.</p></div>
+    <div><b>Strategy, investors and policy</b><p>Understand market structure, dependencies and the effect of each new rule.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="access" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2 class="t">Request access</h2><p class="sub">Join the pilot or book a walkthrough of the prototype.</p>
+  <form id="f">
+    <label>Name<input name="n" required autocomplete="name"></label>
+    <label>Work email<input name="e" type="email" required autocomplete="email"></label>
+    <label>Company<input name="c" autocomplete="organization"></label>
+    <label>I am<select name="r"><option>Buyer or procurement</option><option>Supplier</option><option>Investor</option><option>Industry body or policy</option><option>Other</option></select></label>
+    <button class="cta p" type="submit">Send request</button>
+    <div id="done" role="status"></div>
+  </form>
+</div></section>
+
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>NETWERK PLATFORMS PVT LTD · Bengaluru</span><span>contact@netwerk.co.in</span><span>Prototype built from public sources; not investment or compliance advice.</span>
+</div></footer>
+
+<script>
+{
+const f=document.getElementById('f'),done=document.getElementById('done');
+f.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(f),body=`Name: ${d.get('n')}\nEmail: ${d.get('e')}\nCompany: ${d.get('c')}\nRole: ${d.get('r')}`;
+ const href='mailto:contact@netwerk.co.in?subject='+encodeURIComponent('Netwerk access request')+'&body='+encodeURIComponent(body);
+ done.style.display='block';done.textContent='';
+ const p=document.createElement('p');p.style.margin='0 0 10px';p.textContent='Thanks. Send your request to contact@netwerk.co.in, or open it in your email app:';
+ const a=document.createElement('a');a.href=href;a.className='cta';a.textContent='Open email';a.style.marginRight='8px';
+ const c=document.createElement('button');c.type='button';c.textContent='Copy details';c.onclick=async()=>{try{await navigator.clipboard.writeText('To: contact@netwerk.co.in\n'+body);c.textContent='Copied'}catch(_){c.textContent='Copy failed'}};
+ done.append(p,a,c)});
+}
+</script>
+</body>
+</html>

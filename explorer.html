@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Netwerk Battery Explorer</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: precise, engineered, calm — an intelligence product, not a brochure
+   IDEA: a physical scale model of the battery value chain on a white plinth, like an engineering exhibit
+   PICTURE: 3D diorama of nine stations joined by a live material-flow line that loops back through recycling
+   COLOUR and TYPE: white ground, graphite objects, one signal-blue accent for flow, cells and selection; Schibsted Grotesk
+   LAYOUT: model fills the stage, side panel reads the selected stage; stacks model-then-panel on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--ink:light-dark(#0b0b0c,#f1f1ef);--mute:light-dark(#5b5f66,#9ba0a8);--line:light-dark(#e5e6e9,#262a30);--panel:light-dark(#f6f7f8,#16181b);--acc:#2b59ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px max(3vw,16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.02em}
+.brand svg{width:26px;height:24px}
+header h1{font-size:17px;font-weight:500;margin:0;color:var(--mute)}
+header .sp{flex:1}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--bg);border-radius:8px;font-size:14px;font-weight:500}
+.btn:hover{border-color:var(--ink)}.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100vh - 69px);min-height:560px}
+#stage{position:relative;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.pin{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:13px;font-weight:500;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.08);transition:background .2s,color .2s}
+.pin b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px}
+.pin.on{background:var(--acc);color:#fff;border-color:var(--acc)}.pin.on b{background:#fff;color:var(--acc)}
+.pin.hide{display:none}
+.legend{position:absolute;left:16px;bottom:14px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);pointer-events:none}
+.legend i{display:inline-block;width:22px;height:3px;background:var(--acc);vertical-align:middle;margin-right:6px;border-radius:2px}
+.hint{position:absolute;right:16px;bottom:14px;font-size:13px;color:var(--mute);pointer-events:none}
+aside{border-left:1px solid var(--line);overflow-y:auto;padding:24px 24px 32px;background:var(--panel)}
+.kick{font-size:13px;color:var(--mute);margin:0 0 6px}
+aside h2{font-size:32px;line-height:1.05;margin:0 0 12px;text-wrap:balance}
+aside h3{font-size:13px;font-weight:700;margin:22px 0 8px;color:var(--mute)}
+aside p{margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.tags li{font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--bg)}
+.map{list-style:none;margin:0;padding:0}
+.map li{padding:9px 0 9px 22px;border-top:1px solid var(--line);position:relative;font-size:15px}
+.map li::before{content:"";position:absolute;left:2px;top:17px;width:8px;height:8px;border-radius:2px;background:var(--acc)}
+.players{font-size:15px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.nav{display:flex;gap:8px;margin-top:26px}.nav .btn{flex:1}
+.list{list-style:none;margin:16px 0 0;padding:0}
+.list button{display:flex;gap:12px;align-items:center;width:100%;min-height:48px;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:6px 0;font-size:15px}
+.list button:hover{color:var(--acc)}
+.list b{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);font-size:12px}
+.list span{color:var(--mute);font-size:13px;margin-left:auto}
+.err{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);padding:24px;text-align:center}
+@media(max-width:900px){main{grid-template-columns:1fr;height:auto}#stage{height:62vh;min-height:380px}aside{border-left:0;border-top:1px solid var(--line)}.hint{display:none}}
+@media(max-width:600px){header h1{flex-basis:100%;order:3;font-size:15px}aside h2{font-size:28px}.pin span{display:none}.pin{padding:4px}.pin.on span{display:inline}.pin.on{padding-right:10px}}
+
+a.brand{color:inherit;text-decoration:none}.site{display:flex;gap:4px;flex-wrap:wrap}.site a{font-size:14px;color:var(--mute);text-decoration:none;padding:8px 10px;border-radius:8px}.site a:hover{color:var(--ink)}.site a.cur{color:var(--ink);font-weight:600}
+
+.brand img{width:30px;height:auto;display:block}.lm-d{display:none!important}@media(prefers-color-scheme:dark){.lm-l{display:none!important}.lm-d{display:block!important}}:root[data-theme=light] .lm-l{display:block!important}:root[data-theme=light] .lm-d{display:none!important}:root[data-theme=dark] .lm-l{display:none!important}:root[data-theme=dark] .lm-d{display:block!important}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">
+    <img class="lm-l" src="assets/logo-light-128.png" alt="" width="30" height="26"><img class="lm-d" src="assets/logo-dark-128.png" alt="" width="30" height="26">
+    NETWERK
+  </a>
+  <nav class="site" aria-label="Site"><a href="index.html">Home</a><a href="ecosystem.html">Ecosystem</a><a href="city.html">Energy city</a><a href="explorer.html" class="cur">3D explorer</a></nav>
+  <h1>Battery pack ecosystem, from mine to recycling</h1>
+  <div class="sp"></div>
+  <button class="btn" id="tour">Play tour</button>
+  <button class="btn" id="reset">Overview</button>
+</header>
+<main>
+  <div id="stage">
+    <div id="pins"></div>
+    <div class="legend"><span><i></i>Material and energy flow</span></div>
+    <div class="hint">Drag to rotate · scroll to zoom · tap a stage</div>
+  </div>
+  <aside id="panel" aria-live="polite"></aside>
+</main>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script>
+{
+const S=[
+ {n:'Raw materials',seg:'Upstream',p:[-13,-4.5],kind:'mine',
+  d:'Lithium, nickel, cobalt, manganese, graphite and phosphate. India imports most of it today and is securing overseas assets and domestic exploration blocks.',
+  c:['Lithium carbonate / hydroxide','Nickel & cobalt sulphate','Manganese','Natural graphite','Phosphate & iron'],
+  m:['Import dependence by mineral and source country','Domestic exploration blocks and auction status','Price and offtake signals feeding cell costs'],
+  x:'KABIL (overseas lithium assets) · global: Albemarle, SQM, Ganfeng'},
+ {n:'Materials & refining',seg:'Upstream',p:[-6.5,-6.5],kind:'refine',
+  d:'Refined chemicals become active materials: cathode (LFP, NMC), anode (graphite, silicon blends), electrolyte, separator and current-collector foils.',
+  c:['Cathode active material','Anode active material','Electrolyte & LiPF6','Separator film','Copper & aluminium foil','Binders & conductive additives'],
+  m:['Who produces each material, at what capacity','Qualification status with cell makers','PLI and localisation progress'],
+  x:'Himadri (LFP cathode), Epsilon Advanced Materials (anode), Gujarat Fluorochemicals (electrolyte salts), Hindalco (battery foil)'},
+ {n:'Cell manufacturing',seg:'Midstream',p:[0,-5],kind:'cells',
+  d:'Electrode coating, calendering, winding or stacking, filling, formation and ageing. Format and chemistry decisions here lock in pack design downstream.',
+  c:['Cylindrical 18650 / 21700 / 46-series','Prismatic','Pouch','LFP · NMC · LMFP · sodium-ion','Formation & grading'],
+  m:['Gigafactory capacity, ramp timelines and offtake','Cell specs by format and chemistry','Equipment and consumables suppliers'],
+  x:'Ola Electric, Agratas (Tata), Exide Energy Solutions, Amara Raja Energy & Mobility, Reliance New Energy'},
+ {n:'Electronics & BMS',seg:'Midstream',p:[6.5,-6.5],kind:'pcb',
+  d:'The semiconductor layer: cell monitoring, protection, switching and communication. Decides safety, state estimation and warranty performance.',
+  c:['AFE / cell monitor ICs','MCUs','Current sensors & shunts','Isolators & CAN transceivers','MOSFETs','Contactors & pyrofuses','Connectors & harness'],
+  m:['BMS makers by voltage class and application','Silicon sourcing, lead times and alternates','Functional safety and AIS-156 readiness'],
+  x:'BMS: Maxwell Energy Systems, ION Energy · silicon: Texas Instruments, NXP, Infineon, Analog Devices'},
+ {n:'Module & pack assembly',seg:'Midstream',p:[13,-4],kind:'pack',
+  d:'Cells, BMS and thermal system come together in a pack: welding, busbars, cooling, enclosure and HV junction box.',
+  c:['Cell holders & busbars','Laser / wire bonding','Cold plates & TIM','Fire barriers & venting','Enclosures','HV junction box'],
+  m:['Pack assemblers by segment (2W, 3W, CV, BESS)','Thermal and mechanical component suppliers','Contract manufacturing capacity'],
+  x:'Tata AutoComp, Exicom, Log9 Materials'},
+ {n:'Testing & certification',seg:'Downstream',p:[10,5],kind:'test',
+  d:'Packs and cells are validated for safety, performance and transport before vehicle homologation or grid connection.',
+  c:['AIS-156 / AIS-038','IS 16893','UN 38.3','IEC 62619','Abuse, cycle & thermal tests'],
+  m:['Accredited labs and test capacity','Certification status by product','Regulation changes and deadlines'],
+  x:'ARAI, ICAT, GARC'},
+ {n:'Applications',seg:'Downstream',p:[3.5,6.5],kind:'apps',
+  d:'Where packs earn their keep: two- and three-wheelers, cars, commercial vehicles and buses, stationary storage, drones and industrial equipment.',
+  c:['2W / 3W EV','Passenger EV','CV & buses','Grid & C&I BESS','Drones & industrial'],
+  m:['OEM demand and sourcing programmes','BESS tenders and project pipeline','Buyer RFQs matched to suppliers'],
+  x:'Ola Electric, Ather Energy, Tata Motors, Mahindra · BESS: Tata Power'},
+ {n:'Charging & grid',seg:'Downstream',p:[-3.5,5.5],kind:'charge',
+  d:'Packs connect back to the grid through AC and DC chargers, swapping stations and, increasingly, bidirectional V2G and storage-coupled sites.',
+  c:['AC chargers','DC fast chargers','Battery swapping','V2G / bidirectional','Grid connection & metering'],
+  m:['Charger OEMs and power-electronics suppliers','Network operators and site rollout','Swapping standards and partners'],
+  x:'Exicom, Statiq, Tata Power EZ Charge, Battery Smart, SUN Mobility'},
+ {n:'Second life & recycling',seg:'Circular',p:[-10,4],kind:'recycle',
+  d:'End-of-life packs are diagnosed for second-life storage or recycled to black mass and recovered metals, which feed refining again. EPR under the Battery Waste Management Rules drives volumes.',
+  c:['Collection & logistics','State-of-health diagnostics','Second-life BESS','Black mass','Hydrometallurgy'],
+  m:['Recyclers, capacity and recovery rates','EPR obligations and credit flows','Recovered-material buyers'],
+  x:'Lohum, Attero, Recyclekaro, BatX'}
+];
+const panel=document.getElementById('panel'),stage=document.getElementById('stage'),pinsEl=document.getElementById('pins');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur=-1;
+
+function home(){
+  panel.innerHTML=`<p class="kick">Battery pack ecosystem · India</p><h2>Nine stages, one connected supply chain</h2>
+  <p>Every pack depends on suppliers across mining, materials, cells, electronics, assembly, testing, use and recycling. Pick a stage to see what is made there and what Netwerk maps.</p>
+  <ul class="list">${S.map((s,i)=>`<li><button data-i="${i}"><b>${i+1}</b>${esc(s.n)}<span>${s.seg}</span></button></li>`).join('')}</ul>
+  <p class="note">Example players are illustrative and will be replaced by verified Netwerk data.</p>`;
+}
+function show(i){
+  const s=S[i];
+  panel.innerHTML=`<p class="kick">Stage ${i+1} of 9 · ${s.seg}</p><h2>${esc(s.n)}</h2><p>${esc(s.d)}</p>
+  <h3>Components and processes</h3><ul class="tags">${s.c.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+  <h3>What Netwerk maps here</h3><ul class="map">${s.m.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+  <h3>Example players</h3><p class="players">${esc(s.x)}</p><p class="note">Illustrative, not yet verified.</p>
+  <div class="nav"><button class="btn" data-go="${(i+8)%9}">← ${esc(S[(i+8)%9].n)}</button><button class="btn" data-go="${(i+1)%9}">${esc(S[(i+1)%9].n)} →</button></div>`;
+  panel.scrollTop=0;
+}
+home();
+
+if(!window.THREE||!THREE.OrbitControls){
+  const e=document.createElement('div');e.className='err';e.textContent='The 3D model could not load. Use the list to explore the stages.';stage.appendChild(e);
+  panel.addEventListener('click',ev=>{const b=ev.target.closest('[data-i],[data-go]');if(b)show(+(b.dataset.i??b.dataset.go))});
+}else{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R=new THREE.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(R.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(30,1,.1,400);
+const ctl=new THREE.OrbitControls(cam,R.domElement);
+ctl.enableDamping=true;ctl.maxPolarAngle=1.22;ctl.minDistance=8;ctl.maxDistance=90;ctl.enablePan=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0xd9dee6,.8));
+const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(-14,28,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-26,right:26,top:22,bottom:-22,near:1,far:90});sun.shadow.bias=-.0006;scene.add(sun);
+
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.85,metalness:0});
+const mat={pad:M(0xeff1f4),on:M(0xdbe4ff),lite:M(0xe4e6ea),mid:M(0xbfc4cc),dark:M(0x2a2e35),acc:M(0x2b59ff),warm:M(0xd9d3c7)};
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),M(0xffffff));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const plinth=new THREE.Mesh(new THREE.BoxGeometry(34,.3,20),M(0xf7f8f9));plinth.position.y=-.15;plinth.receiveShadow=true;scene.add(plinth);
+
+const Bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d),Cy=(r,h,s=20,r2)=>new THREE.CylinderGeometry(r2??r,r,h,s);
+function add(g,geo,m,x,y,z,ry=0){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=o.receiveShadow=true;g.add(o);return o}
+const T=.2; // pad top
+const build={
+ mine(g){[[1.9,0],[1.45,1],[1,2]].forEach(([r,k])=>add(g,Cy(r,.32,24),mat.warm,-.2,T+.16+k*.32,-.2));
+   add(g,Bx(.75,.35,.42),mat.dark,1.7,T+.3,1.4,.6);add(g,Bx(.4,.3,.42),mat.acc,2.05,T+.28,1.15,.6);add(g,Bx(1.6,.12,.25),mat.mid,-1.6,T+.5,1.5,-.4)},
+ refine(g){[-1,0,1].forEach(x=>{add(g,Cy(.45,1.6),mat.mid,x,T+.8,-.6);add(g,Cy(.47,.08),mat.dark,x,T+1.62,-.6)});
+   add(g,Cy(.16,2.8,12,.12),mat.dark,1.5,T+1.4,.9);add(g,Bx(2.4,.8,1),mat.lite,-.1,T+.4,.9);add(g,Bx(2.8,.08,.08),mat.dark,0,T+1.2,-.6)},
+ cells(g){add(g,Bx(3.2,1.2,2),mat.lite,0,T+.6,-.3);
+   [-1.05,0,1.05].forEach(x=>{const o=add(g,new THREE.CylinderGeometry(.6,.6,2,3),mat.mid,x,T+1.35,-.3);o.rotation.set(Math.PI/2,0,Math.PI/2)});
+   for(let i=0;i<6;i++){add(g,Cy(.15,.62),mat.acc,-1.25+i*.5,T+.31,1.55);add(g,Cy(.08,.06),mat.dark,-1.25+i*.5,T+.65,1.55)}},
+ pcb(g){add(g,Bx(3.2,.14,2.3),mat.dark,0,T+.07,0);add(g,Bx(.8,.2,.8),mat.acc,-.5,T+.24,-.2);
+   [[.8,-.5],[.8,.4],[1.35,-.5],[1.35,.4],[-1.3,.6],[-.5,.7]].forEach(([x,z])=>add(g,Bx(.4,.14,.4),mat.mid,x,T+.21,z));
+   for(let i=0;i<8;i++)add(g,Bx(.12,.22,.3),mat.lite,-1.4+i*.18,T+.25,-.95);add(g,Bx(.6,.35,.5),mat.lite,1.1,T+.3,-.05+.0)},
+ pack(g){add(g,Bx(3.3,.3,2.3),mat.mid,0,T+.15,0);
+   for(let r=0;r<2;r++)for(let c=0;c<3;c++)add(g,Bx(.92,.5,.88),mat.lite,-1.05+c*1.05,T+.55,-.5+r*1);
+   [-.5,.5].forEach(z=>add(g,Bx(3,.05,.14),mat.acc,0,T+.83,z));add(g,Bx(.5,.35,.5),mat.dark,1.95,T+.2,.6)},
+ test(g){add(g,Bx(1.9,1.9,1.7),mat.lite,-.3,T+.95,0);add(g,Bx(.06,1.3,1.2),mat.dark,.68,T+.95,0);add(g,Cy(.12,.05),mat.acc,.72,T+1.5,.45).rotation.z=Math.PI/2;
+   add(g,Bx(.6,1.4,.6),mat.dark,1.5,T+.7,-.6);add(g,Bx(.62,.12,.62),mat.acc,1.5,T+1.2,-.6)},
+ apps(g){add(g,Bx(1.9,.45,.9),mat.acc,-.6,T+.42,.9);add(g,Bx(1,.38,.82),mat.lite,-.75,T+.83,.9);
+   [[-1.25,.45],[-1.25,1.35],[.05,.45],[.05,1.35]].forEach(([x,z])=>{const w=add(g,Cy(.2,.12),mat.dark,x,T+.2,z);w.rotation.x=Math.PI/2});
+   [-.8,.4].forEach(z=>add(g,Bx(1.7,.8,.75),mat.lite,.4,T+.4,z-.3));[-.8,.4].forEach(z=>add(g,Bx(1.72,.06,.77),mat.dark,.4,T+.83,z-.3))},
+ charge(g){[-1,0,1].forEach(x=>{add(g,Bx(.36,1.15,.26),mat.dark,x,T+.58,.9);add(g,Bx(.3,.26,.04),mat.acc,x,T+.9,1.04)});
+   add(g,Cy(.28,3.2,4,.06),mat.mid,-.2,T+1.6,-.8);[2.2,2.8].forEach(y=>add(g,Bx(1.5,.07,.07),mat.dark,-.2,T+y,-.8))},
+ recycle(g){add(g,Bx(1.4,.9,1.1),mat.mid,-.2,T+.45,-.2);add(g,Bx(.8,.5,.8),mat.dark,-.2,T+1.15,-.2);
+   const r=add(g,new THREE.TorusGeometry(1.95,.07,8,60),mat.acc,0,T+.08,0);r.rotation.x=Math.PI/2;
+   add(g,new THREE.ConeGeometry(.5,.5,14),mat.dark,1.1,T+.25,.8);add(g,new THREE.ConeGeometry(.35,.35,14),mat.warm,.6,T+.18,1.3)}
+};
+const groups=[],pads=[],pins=[];
+S.forEach((s,i)=>{
+  const g=new THREE.Group();g.position.set(s.p[0],0,s.p[1]);g.userData.i=i;
+  const pad=add(g,Cy(2.6,.2,48),mat.pad,0,.1,0);pads.push(pad);
+  build[s.kind](g);scene.add(g);groups.push(g);
+  const b=document.createElement('button');b.className='pin';b.innerHTML=`<b>${i+1}</b><span>${esc(s.n)}</span>`;
+  b.setAttribute('aria-label',s.n);b.onclick=()=>{stopTour();sel(i)};pinsEl.appendChild(b);pins.push(b);
+});
+
+// flow line: through every stage, then recycled material returns to refining
+const order=[0,1,2,3,4,5,6,7,8,1];
+const curve=new THREE.CatmullRomCurve3(order.map(k=>new THREE.Vector3(S[k].p[0],.26,S[k].p[1])),false,'centripetal');
+scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve,500,.055,6,false),new THREE.MeshBasicMaterial({color:0x2b59ff,transparent:true,opacity:.35})));
+const dotG=new THREE.SphereGeometry(.11,12,8),dotM=new THREE.MeshBasicMaterial({color:0x2b59ff});
+const dots=Array.from({length:44},(_,k)=>{const d=new THREE.Mesh(dotG,dotM);d.userData.t=k/44;scene.add(d);return d});
+
+// camera
+const OV=new THREE.Vector3(),tmp=new THREE.Vector3();let tw=null;
+function overviewPos(){const a=cam.aspect,f=a<.8?2.1:a<1.3?1.45:1;return new THREE.Vector3(14*f,24*f,28*f)}
+function fly(target,pos){const t1=target.clone(),c1=pos.clone();
+  if(reduce){ctl.target.copy(t1);cam.position.copy(c1);return}
+  tw={s:performance.now(),c0:cam.position.clone(),t0:ctl.target.clone(),c1,t1}}
+function sel(i){cur=i;pads.forEach((p,k)=>p.material=k===i?mat.on:mat.pad);pins.forEach((p,k)=>p.classList.toggle('on',k===i));show(i);
+  const t=new THREE.Vector3(S[i].p[0],.6,S[i].p[1]),f=cam.aspect<.8?1.6:1;fly(t,t.clone().add(new THREE.Vector3(6*f,8*f,10*f)))}
+function overview(){cur=-1;pads.forEach(p=>p.material=mat.pad);pins.forEach(p=>p.classList.remove('on'));home();fly(OV,overviewPos())}
+
+// tour
+const tourBtn=document.getElementById('tour');let tour=null;
+function stopTour(){if(tour){clearInterval(tour);tour=null;tourBtn.classList.remove('on');tourBtn.textContent='Play tour'}}
+tourBtn.onclick=()=>{if(tour)return stopTour();tourBtn.classList.add('on');tourBtn.textContent='Pause tour';sel((cur+1)%9);tour=setInterval(()=>sel((cur+1)%9),5000)};
+document.getElementById('reset').onclick=()=>{stopTour();overview()};
+panel.addEventListener('click',e=>{const b=e.target.closest('[data-i],[data-go]');if(!b)return;stopTour();sel(+(b.dataset.i??b.dataset.go))});
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'){stopTour();sel((cur+1)%9)}if(e.key==='ArrowLeft'){stopTour();sel((cur+8)%9)}if(e.key==='Escape'){stopTour();overview()}});
+
+// picking
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
+function hit(e){const r=R.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);
+  const h=ray.intersectObjects(groups,true)[0];let o=h&&h.object;while(o&&o.userData.i===undefined)o=o.parent;return o?o.userData.i:-1}
+R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];stopTour();tw=null});
+R.domElement.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){const i=hit(e);if(i>=0)sel(i)}down=null});
+R.domElement.addEventListener('pointermove',e=>{if(!down)R.domElement.style.cursor=hit(e)>=0?'pointer':'grab'});
+
+// theme
+function theme(){const bg=getComputedStyle(document.body).backgroundColor;scene.background=new THREE.Color(bg);ground.material.color.set(bg);
+  const dark=new THREE.Color(bg).getHSL({}).l<.5;plinth.material.color.set(dark?0x1a1c20:0xf7f8f9);mat.pad.color.set(dark?0x24272c:0xeff1f4);mat.on.color.set(dark?0x1f2c55:0xdbe4ff)}
+new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);theme();
+
+// size
+function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(()=>{size();if(cur<0&&!tw)cam.position.copy(overviewPos())});ro.observe(stage);
+size();cam.position.copy(overviewPos());ctl.target.copy(OV);
+
+// loop
+let last=performance.now();
+function frame(now){
+  const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
+  if(tw){const k=Math.min(1,(now-tw.s)/1000),e=k<.5?4*k*k*k:1-((-2*k+2)**3)/2;cam.position.lerpVectors(tw.c0,tw.c1,e);ctl.target.lerpVectors(tw.t0,tw.t1,e);if(k>=1)tw=null}
+  ctl.update();
+  if(!reduce)dots.forEach(d=>{d.userData.t=(d.userData.t+dt*.018)%1;d.position.copy(curve.getPointAt(d.userData.t))});
+  else if(!dots[0].userData.placed)dots.forEach(d=>{d.position.copy(curve.getPointAt(d.userData.t));d.userData.placed=1});
+  R.render(scene,cam);
+  const w=stage.clientWidth,h=stage.clientHeight;
+  S.forEach((s,i)=>{tmp.set(s.p[0],3.4,s.p[1]).project(cam);const p=pins[i];
+    if(tmp.z>1||Math.abs(tmp.x)>1.1||Math.abs(tmp.y)>1.1){p.classList.add('hide');return}
+    p.classList.remove('hide');p.style.left=((tmp.x+1)/2*w)+'px';p.style.top=((1-tmp.y)/2*h)+'px'});
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>

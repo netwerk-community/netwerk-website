@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Netwerk Energy City</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: precise and calm, an intelligence product showing a whole city's energy at a glance
+   IDEA: a wide illustrated city panorama you pan across, like a museum diorama mural
+   PICTURE: energy park, grid, industry, downtown towers with eVTOLs, tech park, township, solar villas and a spaceport, every battery a live marker
+   COLOUR and TYPE: white sky, graphite structures, signal blue for energy and batteries, soft green only for trees; Schibsted Grotesk
+   LAYOUT: panorama fills the stage with district shortcuts above, panel on the right; on phones the panorama scrolls above the panel */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--ink:light-dark(#0b0b0c,#f1f1ef);--mute:light-dark(#5b5f66,#9ba0a8);--line:light-dark(#e5e6e9,#262a30);--panel:light-dark(#f6f7f8,#16181b);--acc:#2b59ff;
+--sky1:light-dark(#e6eefa,#0c1422);--sky2:light-dark(#ffffff,#151a22);--far:light-dark(#dfe6ef,#1b2330);--hill:light-dark(#e2e7ec,#1d232b);--gnd:light-dark(#f2f4f6,#15191e);
+--b1:light-dark(#ffffff,#232830);--b2:light-dark(#d3d8df,#3a414b);--b3:light-dark(#2a2e35,#c9ced6);--win:light-dark(#cfdcf3,#2b3c5c);--road:light-dark(#3b4048,#262a31);--walk:light-dark(#e3e6ea,#1f242b);--pv:light-dark(#2c3a5a,#3f5684);--tree:light-dark(#b7d3ad,#2e4a36);--tree2:light-dark(#9cc391,#3b5c43);--pool:light-dark(#bfe2f4,#1f4258)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px max(3vw,16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.02em}.brand svg{width:26px;height:24px}
+header h1{font-size:17px;font-weight:500;margin:0;color:var(--mute)}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{min-height:40px;padding:0 13px;border:1px solid var(--line);background:var(--bg);border-radius:8px;font-size:14px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:calc(100vh - 69px);min-height:600px}
+.stage{display:flex;flex-direction:column;min-height:0}
+.bar{display:flex;gap:8px;align-items:center;padding:10px max(2vw,14px);overflow-x:auto}
+.bar .sp{flex:1}
+.wrap{flex:1;overflow-x:auto;overflow-y:hidden;cursor:grab;min-height:0;scrollbar-width:thin}
+.wrap.drag{cursor:grabbing}
+#city{display:block;height:100%}
+aside{border-left:1px solid var(--line);overflow-y:auto;padding:24px 22px 32px;background:var(--panel)}
+.kick{font-size:13px;color:var(--mute);margin:0 0 6px}
+aside h2{font-size:32px;line-height:1.05;margin:0 0 12px;text-wrap:balance}
+aside h3{font-size:13px;font-weight:700;margin:22px 0 8px;color:var(--mute)}
+aside p{margin:0}
+.spec{width:100%;border-collapse:collapse;font-size:15px}
+.spec td{padding:9px 0;border-top:1px solid var(--line);vertical-align:top}.spec td:first-child{color:var(--mute);width:48%;padding-right:10px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.nav{display:flex;gap:8px;margin-top:24px}.nav .btn{flex:1;font-size:13px;white-space:normal;padding:6px 10px}
+.grp{list-style:none;margin:0;padding:0}
+.grp button{display:flex;gap:10px;align-items:center;width:100%;min-height:44px;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:6px 0;font-size:15px}
+.grp button:hover{color:var(--acc)}
+.grp i{flex:none;width:18px;height:11px;border-radius:2px;background:var(--acc);position:relative}.grp i::after{content:"";position:absolute;right:-3px;top:3px;width:2px;height:5px;background:var(--acc)}
+/* scene */
+.far{fill:var(--far)}.hill{fill:var(--hill)}.gnd{fill:var(--gnd)}.b1{fill:var(--b1);stroke:var(--b3);stroke-width:1.2}.b2{fill:var(--b2)}.b3{fill:var(--b3)}
+.st{fill:none;stroke:var(--b3);stroke-width:1.2}.win{fill:var(--win)}.road{fill:var(--road)}.walk{fill:var(--walk)}.pv{fill:var(--pv)}.tree{fill:var(--tree)}.tree2{fill:var(--tree2)}.pool{fill:var(--pool)}
+.wire{fill:none;stroke:var(--b3);stroke-width:1.1;opacity:.55}
+.flow{fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round;stroke-dasharray:9 13;animation:flow 1.4s linear infinite}
+.beam{fill:none;stroke:var(--acc);stroke-width:1.5;stroke-dasharray:3 9;opacity:.6;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-44}}
+.lbl{font-size:16px;font-weight:600;fill:var(--mute)}
+.blade{animation:spin 5s linear infinite;transform-box:view-box}
+.wh{transform-box:fill-box;transform-origin:center;animation:spin .8s linear infinite}
+.rotor{transform-box:fill-box;transform-origin:center;animation:rot .12s linear infinite alternate}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes rot{to{transform:scaleX(.2)}}
+.leg,.arm{transform-box:fill-box;transform-origin:50% 0;animation:walk .7s ease-in-out infinite alternate}
+.leg.b,.arm.b{animation-delay:-.7s}.leg.x{animation:none}
+@keyframes walk{from{transform:rotate(26deg)}to{transform:rotate(-26deg)}}
+.bob{animation:bob .5s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-4px)}}
+.sway{transform-box:fill-box;transform-origin:50% 0;animation:sway 3s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.hs{cursor:pointer;outline:none}.hs .ring{fill:var(--acc);transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{from{transform:scale(.7);opacity:.45}to{transform:scale(1.9);opacity:0}}
+.hs .bat{fill:var(--acc);stroke:var(--bg);stroke-width:2}.hs .bolt{fill:#fff}
+.hs:hover .bat,.hs:focus-visible .bat,.hs.on .bat{fill:var(--ink)}.hs.on .ring{fill:var(--ink)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:5px 9px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .12s;z-index:5}
+.paused *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){#city *{animation:none!important}}
+@media(max-width:900px){main{grid-template-columns:1fr;height:auto}.stage{height:min(70vh,560px)}aside{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:600px){header h1{flex-basis:100%;order:3;font-size:15px}aside h2{font-size:28px}}
+
+a.brand{color:inherit;text-decoration:none}.site{display:flex;gap:4px;flex-wrap:wrap}.site a{font-size:14px;color:var(--mute);text-decoration:none;padding:8px 10px;border-radius:8px}.site a:hover{color:var(--ink)}.site a.cur{color:var(--ink);font-weight:600}
+
+.brand img{width:30px;height:auto;display:block}.lm-d{display:none!important}@media(prefers-color-scheme:dark){.lm-l{display:none!important}.lm-d{display:block!important}}:root[data-theme=light] .lm-l{display:block!important}:root[data-theme=light] .lm-d{display:none!important}:root[data-theme=dark] .lm-l{display:none!important}:root[data-theme=dark] .lm-d{display:block!important}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">
+    <img class="lm-l" src="assets/logo-light-128.png" alt="" width="30" height="26"><img class="lm-d" src="assets/logo-dark-128.png" alt="" width="30" height="26">
+    NETWERK
+  </a>
+  <nav class="site" aria-label="Site"><a href="index.html">Home</a><a href="ecosystem.html">Ecosystem</a><a href="city.html" class="cur">Energy city</a><a href="explorer.html">3D explorer</a></nav>
+  <h1>Energy city: every battery from generation to use</h1>
+</header>
+<main>
+  <div class="stage">
+    <div class="bar" role="toolbar" aria-label="Jump to district">
+      <button class="btn" id="left" aria-label="Pan left">←</button>
+      <span id="districts" style="display:flex;gap:8px"></span>
+      <button class="btn" id="right" aria-label="Pan right">→</button>
+      <span class="sp"></span>
+      <button class="btn" id="pause">Pause motion</button>
+    </div>
+    <div class="wrap" id="wrap"><svg id="city" viewBox="0 0 2500 1000" role="img" aria-label="Illustrated city showing wind and solar generation, the grid, industry, downtown towers, a tech park, an apartment township, a solar villa colony and a spaceport, with clickable battery markers"></svg></div>
+  </div>
+  <aside id="panel" aria-live="polite"></aside>
+</main>
+<div id="tip"></div>
+<script>
+{
+/* Battery applications. Add pack data to `specs` as [label, value] pairs when it is ready. */
+const H=[
+ ['wind','Wind farm storage','Generation and grid','Batteries at the wind farm smooth variable output and provide ramp control before power reaches the grid.'],
+ ['solar','Solar farm BESS','Generation and grid','Co-located storage shifts midday solar into the evening peak.'],
+ ['sub','Substation DC backup','Generation and grid','Battery banks keep protection relays, breakers and SCADA running if the substation loses auxiliary power.'],
+ ['grid','Grid-scale BESS','Generation and grid','Utility storage for frequency response, peak shaving and deferring transmission upgrades.'],
+ ['factory','Factory C&I storage','Buildings and infrastructure','Cuts peak demand charges and stores rooftop solar for plant loads.'],
+ ['agv','Forklifts and AGVs','Buildings and infrastructure','Traction batteries for material handling in plants and warehouses.'],
+ ['dc','Data center UPS','Buildings and infrastructure','UPS and rack battery backup units carry the load until generators take over.'],
+ ['telecom','Telecom tower backup','Buildings and infrastructure','Keeps rooftop mobile sites on air through power cuts.'],
+ ['charger','Charging hub buffer','Buildings and infrastructure','On-site storage lets fast chargers run on a limited grid connection.'],
+ ['commercial','Tech park BESS','Buildings and infrastructure','Campus storage covers peak demand and backup for office blocks.'],
+ ['apartment','Township community storage','Buildings and infrastructure','Shared storage and inverter backup for apartment towers and common areas.'],
+ ['home','Villa home battery','Buildings and infrastructure','Stores rooftop solar so each villa runs through the evening and outages.'],
+ ['streetlight','Solar street light','Buildings and infrastructure','Charges by day and lights the road at night.'],
+ ['traffic','Traffic signal backup','Buildings and infrastructure','Keeps intersections running during grid outages.'],
+ ['concert','Event BESS','Buildings and infrastructure','Mobile storage replaces diesel generators at concerts and events.'],
+ ['2w','Electric two-wheeler','Mobility','Fixed or swappable packs for scooters and motorcycles.'],
+ ['3w','Electric three-wheeler','Mobility','Packs for passenger and cargo autos, often swapped at stations.'],
+ ['car','Electric car','Mobility','High-voltage traction pack for passenger vehicles.'],
+ ['bus','Electric bus','Mobility','Large traction packs for city buses, usually charged at depots.'],
+ ['truck','Electric truck','Mobility','Traction packs for commercial vehicles and cargo.'],
+ ['evtol','eVTOL air taxi','Mobility','High-power, high-energy packs for vertical take-off and urban air mobility.'],
+ ['drone','Delivery drone','Mobility','Lightweight, high-power packs for drones and UAVs.'],
+ ['phone','Smartphones','Devices and space','Consumer Li-ion cells, the highest-volume battery application.'],
+ ['satellite','Satellite power system','Devices and space','Stores solar energy for the part of each orbit spent in Earth’s shadow.'],
+ ['rocket','Launch vehicle batteries','Devices and space','Power avionics and actuators, and in some rockets drive electric engine pumps.']
+].map(([id,n,cat,d])=>({id,n,cat,d,specs:[]}));
+const byId=Object.fromEntries(H.map(h=>[h.id,h]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hs=(id,x,y)=>`<g class="hs" data-id="${id}" tabindex="0" role="button" aria-label="${esc(byId[id].n)}" transform="translate(${x} ${y})"><circle class="ring" r="16"/><rect class="bat" x="-14" y="-9" width="26" height="18" rx="3"/><rect class="bat" x="12" y="-4.5" width="4" height="9" rx="1"/><path class="bolt" d="M0-6.5-5.5 1h4.5l-2 5.5 6.5-7.5h-4.5l2-5z"/></g>`;
+const R=(x,y,w,h,c,rx=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${c}"/>`;
+const tree=(x,y,k=1)=>`<rect x="${x-2*k}" y="${y-18*k}" width="${4*k}" height="${18*k}" class="b3" opacity=".7"/><circle cx="${x}" cy="${y-26*k}" r="${13*k}" class="tree"/><circle cx="${x+6*k}" cy="${y-21*k}" r="${8*k}" class="tree2"/>`;
+const wheel=(cx,cy,r)=>`<g class="wh"><circle class="b3" cx="${cx}" cy="${cy}" r="${r}"/><circle cx="${cx}" cy="${cy}" r="${r*.45}" style="fill:var(--b2)"/><path d="M${cx-r*.75} ${cy}H${cx+r*.75}M${cx} ${cy-r*.75}V${cy+r*.75}" stroke="var(--b1)" stroke-width="1.6"/></g>`;
+const person=(phone,walk=true,c='b2')=>`<g class="bob" style="animation-duration:.35s">
+ <rect class="b3 leg${walk?'':' x'}" x="-3.5" y="-20" width="3.5" height="20" rx="1.7"/><rect class="b3 leg b${walk?'':' x'}" x="0" y="-20" width="3.5" height="20" rx="1.7"/>
+ <rect class="${c}" x="-7" y="-42" width="14" height="24" rx="6"/><circle class="b3" cx="0" cy="-49" r="6.5"/>
+ ${phone?`<path class="st" stroke-width="3" stroke-linecap="round" d="M3-37L10-33L12-40"/><rect x="10" y="-47" width="6" height="10" rx="1.5" fill="var(--acc)"/>`:`<rect class="b3 arm" x="2" y="-39" width="3" height="16" rx="1.5"/>`}
+ <rect class="b3 arm b" x="-5" y="-39" width="3" height="16" rx="1.5"/></g>`;
+
+/* ---------- static scene ---------- */
+let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient></defs>
+<rect width="2500" height="660" fill="url(#sky)"/><circle cx="300" cy="140" r="38" fill="#f5d97a" opacity=".55"/>`;
+// far skyline
+let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+for(let x=860;x<2420;){const w=30+rnd()*26,h=80+rnd()*230;s+=`<rect class="far" x="${x.toFixed(0)}" y="${(650-h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}"/>`;if(rnd()>.7)s+=`<rect class="far" x="${(x+w/2-1).toFixed(0)}" y="${(650-h-30).toFixed(0)}" width="2" height="30"/>`;x+=w+4+rnd()*10}
+s+=`<path class="hill" d="M0 650C120 560 300 530 500 640V650Z"/><rect class="gnd" y="645" width="2500" height="355"/>`;
+// wind
+[[70,604,.85],[175,566,1],[285,552,1.05],[395,592,.9]].forEach(([x,yb,k],i)=>{const h=180*k,hy=yb-h;
+ s+=`<polygon class="b2" points="${x-4*k},${yb} ${x+4*k},${yb} ${x+1.6*k},${hy} ${x-1.6*k},${hy}"/>${R(x-5*k,hy-4*k,18*k,8*k,'b2',3)}
+ <g class="blade" style="transform-origin:${x}px ${hy}px;animation-duration:${4+i*.7}s">${[0,120,240].map(a=>`<path class="b1" transform="rotate(${a} ${x} ${hy})" d="M${x} ${hy}L${x-3*k} ${hy-9*k}L${x} ${hy-68*k}L${x+2.6*k} ${hy-9*k}Z"/>`).join('')}</g><circle class="b3" cx="${x}" cy="${hy}" r="${3.5*k}"/>`});
+s+=R(166,556,18,10,'b3',2)+`<text class="lbl" x="20" y="320">Wind farm</text>`;
+// solar farm
+for(let r=0;r<5;r++)for(let c=0;c<9;c++){const x=24+c*44+r*7,y=686+r*30;s+=`<polygon class="pv" points="${x},${y+15} ${x+40},${y+15} ${x+46},${y} ${x+6},${y}"/><line class="st" x1="${x+21}" y1="${y+15}" x2="${x+21}" y2="${y+22}"/>`}
+s+=`<text class="lbl" x="24" y="676">Solar farm</text>`+R(440,700,66,28,'b1',2)+R(440,738,66,28,'b1',2)+`<path class="st" d="M456 700v28M472 700v28M488 700v28M456 738v28M472 738v28M488 738v28"/>`;
+// step-up + transmission
+s+=R(490,606,26,34,'b2',2)+`<path class="st" d="M496 606v-12M503 606v-16M510 606v-12"/>`;
+[560,660,760].forEach(x=>{s+=`<path class="st" d="M${x-22} 640L${x-6} 462L${x-4} 440H${x+4}L${x+6} 462L${x+22} 640M${x-19} 612L${x+16} 578L${x-13} 544L${x+10} 508L${x-8} 474M${x+19} 612L${x-16} 578L${x+13} 544L${x-10} 508L${x+8} 474M${x-30} 462H${x+30}M${x-24} 486H${x+24}"/>`});
+s+=`<path class="wire" d="M503 592Q520 520 530 462M590 462Q610 480 630 462M690 462Q710 480 730 462M790 462Q805 520 818 590M508 596Q525 530 536 486M584 486Q610 504 636 486M684 486Q710 504 736 486M784 486Q805 530 830 590"/>
+<path class="flow" d="M100 604Q300 545 490 618"/><path class="flow" d="M508 714C522 690 520 660 506 642"/>
+<path class="flow" d="M503 592Q520 520 530 462H590Q610 480 630 462H690Q710 480 730 462H790Q805 520 818 590"/>`;
+// substation + grid BESS
+s+=`<rect x="812" y="590" width="74" height="50" class="st" stroke-dasharray="3 3"/>`+R(820,604,24,32,'b2',2)+R(852,604,24,32,'b2',2)+`<path class="st" d="M818 590V556H880V590M832 604V592M864 604V592"/><text class="lbl" x="800" y="544">Substation</text>`;
+s+=R(780,664,70,28,'b1',2)+`<path class="st" d="M797 664v28M815 664v28M832 664v28"/><text class="lbl" x="700" y="682">Grid BESS</text>`;
+// feeder
+s+=`<path class="flow" d="M886 620C905 650 905 830 915 852H2150"/>`;
+// concert
+s+=`<text class="lbl" x="524" y="704">Concert</text>`+R(500,714,220,9,'b2')+R(504,723,7,80,'b2')+R(709,723,7,80,'b2')+
+`<g class="sway"><polygon points="560,723 528,802 592,802" fill="var(--acc)" opacity=".14"/></g><g class="sway" style="animation-delay:-1.5s"><polygon points="660,723 628,802 692,802" fill="var(--acc)" opacity=".14"/></g>`+
+R(514,760,20,42,'b3',2)+R(686,760,20,42,'b3',2)+`<g transform="translate(610 802)"><g class="bob" style="animation-duration:.4s"><circle class="b3" cx="0" cy="-48" r="7"/><path class="b3" d="M-7-6V-34Q0-41 7-34V-6Z"/><path class="st" stroke-width="3" d="M6-30L16-44"/></g></g>`+R(496,802,228,15,'b3',1);
+for(let r=0;r<3;r++){s+=`<g class="bob" style="animation-duration:${.38+r*.07}s;animation-delay:-${r*.2}s">`;for(let c=0;c<21;c++){const x=504+c*10.5+(r%2)*5,y=830+r*10;s+=`<circle class="${(c+r)%3?'b2':'b3'}" cx="${x}" cy="${y}" r="5.5"/>`;if((c*7+r)%5===0)s+=`<path class="st" stroke-width="2" d="M${x+3} ${y-3}l4-11"/>`}s+='</g>'}
+s+=R(732,790,56,30,'b1',3)+wheel(744,824,5).replace('class="wh"','class=""')+wheel(776,824,5).replace('class="wh"','class=""');
+// factory
+s+=`<text class="lbl" x="908" y="700">Factory</text><path class="b2" d="M906 745V712L948 745V712L990 745V712L1032 745Z"/>`+[906,948,990].map(x=>`<polygon class="pv" points="${x+4},716 ${x+8},714 ${x+40},740 ${x+36},742"/>`).join('')+
+R(906,745,126,100,'b1')+R(918,795,40,50,'b2')+[970,990,1010].map(x=>R(x,758,13,14,'win')).join('')+R(966,826,26,15,'b3',2)+`<path class="st" d="M992 841V812M992 832H1004"/>`;
+// data center
+s+=`<text class="lbl" x="1044" y="712">Data center</text>`+R(1044,735,104,110,'b1',2)+[0,1,2,3,4,5,6].map(k=>`<line class="st" x1="1054" x2="1138" y1="${752+k*12}" y2="${752+k*12}" opacity=".5"/>`).join('')+
+[1052,1078,1104].map(x=>R(x,723,20,12,'b2',2)).join('')+`<path class="b3" d="M1124 725a10 10 0 0 1 18-8z"/><line class="st" x1="1133" y1="735" x2="1133" y2="721"/>`;
+// charging hub
+s+=`<text class="lbl" x="1158" y="752">EV charging</text>`+R(1156,760,84,7,'b3',2)+R(1162,767,4,78,'b2')+R(1232,767,4,78,'b2')+[1176,1206].map(x=>R(x,806,13,38,'b2',2)+R(x+3,811,7,8,'win')).join('')+R(1220,822,10,22,'b1',2);
+// downtown towers
+const tower=(x,w,h,o={})=>{const top=845-h;let t=R(x,top,w,h,'b1');const cols=Math.floor((w-10)/14);
+ for(let r=0;r<Math.floor((h-20)/18);r++)for(let c=0;c<cols;c++)t+=R(x+7+c*14,top+10+r*18,9,11,(r*3+c*5+x)%7===0?'b2':'win');
+ return t+R(x-3,top-5,w+6,6,'b3',1)};
+s+=tower(1262,64,430)+tower(1336,86,560)+tower(1432,60,390)+tower(1502,66,480)+`<text class="lbl" x="1258" y="404">Downtown</text>`;
+s+=`<ellipse cx="1379" cy="280" rx="36" ry="6" class="b3"/><text x="1379" y="284" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">H</text>`;
+s+=`<path class="st" d="M1462 450V375M1456 450L1462 400L1468 450M1458 425H1466"/>`+R(1452,380,5,14,'b3',1)+R(1467,380,5,14,'b3',1)+R(1472,440,14,10,'b3',2);
+// tech park
+s+=`<text class="lbl" x="1600" y="590">Tech park</text>`;
+s+=R(1592,648,100,197,'b1')+[0,1,2,3,4,5,6,7,8,9].map(k=>R(1598,660+k*18,88,8,'win')).join('');
+s+=R(1704,600,110,245,'b1',4)+[0,1,2,3,4,5,6,7,8,9,10].map(k=>`<line class="st" x1="${1714+k*9.4}" x2="${1714+k*9.4}" y1="610" y2="835" opacity=".35"/>`).join('')+`<path class="win" d="M1712 612H1806V700H1712Z" opacity=".7"/>`+R(1828,690,80,155,'b1')+[0,1,2,3,4,5,6].map(k=>R(1834,700+k*20,68,10,'win')).join('');
+s+=tree(1700,845,.9)+tree(1822,845,.8)+R(1610,815,62,28,'b1',2)+R(1680,815,62,28,'b1',2)+`<path class="st" d="M1625 815v28M1641 815v28M1656 815v28M1695 815v28M1711 815v28M1726 815v28"/>`;
+// township
+s+=`<text class="lbl" x="1932" y="476">Township</text>`;
+const apt=(x,w,h)=>{const top=800-h;let t=R(x,top,w,h,'b1')+R(x-3,top-6,w+6,7,'b3',1);for(let r=0;r<Math.floor((h-16)/22);r++){t+=`<line class="st" x1="${x}" x2="${x+w}" y1="${top+22+r*22}" y2="${top+22+r*22}" opacity=".45"/>`;for(let c=0;c<3;c++)t+=R(x+8+c*(w-16)/3,top+8+r*22,(w-16)/3-6,10,'win')}return t};
+s+=apt(1932,74,310)+apt(2020,80,350)+apt(2112,74,290);
+s+=`<path class="b2" d="M1924 800H2196V845H1924Z" opacity=".35"/>`+R(1960,816,96,18,'pool',8)+`<path class="st" d="M1972 822q8-5 16 0t16 0 16 0 16 0" stroke="#fff" opacity=".8"/>`;
+s+=tree(1946,845,.85)+tree(2078,845,.9)+tree(2186,845,.8)+R(2096,834,22,5,'b3',1)+R(2098,839,2,6,'b3')+R(2114,839,2,6,'b3');
+s+=`<circle cx="2140" cy="832" r="10" class="pool"/><path class="st" d="M2140 822v-10" stroke="var(--pool)" stroke-width="3"/>`+R(2160,822,14,20,'b3',2);
+s+=`<g transform="translate(2050 845)">${person(true,false,'b2').replace(/class="bob"[^>]*>/,'>')}</g>`;
+// villas
+s+=`<path class="st" stroke-width="4" d="M2218 845V736M2440 845V736M2210 736H2448"/><text class="lbl" x="2276" y="728">Solar villas</text>`;
+const villa=(x)=>`<polygon class="b2" points="${x-6},776 ${x+34},752 ${x+74},776"/><polygon class="pv" points="${x+2},772 ${x+34},755 ${x+66},772 ${x+34},774" opacity=".95"/>`+R(x,776,68,69,'b1')+R(x+8,808,16,37,'b2')+R(x+34,790,24,16,'win')+R(x+10,786,16,12,'win');
+s+=villa(2234)+villa(2322)+tree(2312,845,.75)+tree(2402,845,.75)+R(2290,810,9,18,'b3',2);
+// spaceport
+s+=`<text class="lbl" x="2410" y="612">Spaceport</text><path class="st" d="M2452 845V630H2468V845M2452 836L2468 814L2452 792L2468 770L2452 748L2468 726L2452 704L2468 682L2452 660L2468 640M2468 700H2478M2468 760H2478"/>`+R(2444,841,56,6,'b3');
+s+=`<g id="rocket"><g id="flame" opacity="0"><path d="M2481 841Q2488 892 2495 841Z" fill="#ff7a3d"/><path d="M2484 841Q2488 868 2492 841Z" fill="#ffd35a"/></g><path class="b1" d="M2488 650Q2498 666 2498 684V832H2478V684Q2478 666 2488 650Z"/>${R(2478,712,20,6,'pv')}<path class="b3" d="M2478 800L2470 838H2478ZM2498 800L2506 838H2498Z"/>${hs('rocket',2488,750)}</g>`;
+// satellite
+s+=`<path class="beam" d="M1760 128L1462 376"/><path class="beam" d="M1760 128L1133 718"/>${R(1748,106,24,22,'b3',2)}${R(1702,111,42,12,'pv')}${R(1776,111,42,12,'pv')}<path class="st" d="M1744 117H1748M1772 117H1776"/><text class="lbl" x="1826" y="122">Satellite</text>`;
+// road
+s+=R(0,860,2500,80,'road')+`<line x1="0" x2="2500" y1="900" y2="900" stroke="#fff" stroke-width="2" stroke-dasharray="28 22" opacity=".7"/>`+[0,1,2,3,4].map(k=>`<rect x="${1244+k*11}" y="862" width="6" height="76" fill="#fff" opacity=".75"/>`).join('')+R(0,940,2500,46,'walk');
+s+=`<g id="lane1"></g><g id="lane2"></g>`;
+[150,420,690,960,1560,1830,2100,2370].forEach(x=>{s+=R(x-2,842,4,104,'b3')+`<path class="st" d="M${x} 846Q${x+8} 836 ${x+28} 838"/><ellipse cx="${x+30}" cy="840" rx="8" ry="3.5" fill="#fff6cf" stroke="var(--b3)"/><polygon class="pv" points="${x-16},842 ${x+10},842 ${x+14},832 ${x-12},832"/>`});
+s+=R(1308,820,4,124,'b3')+R(1300,784,20,48,'b3',4)+`<circle id="tlr" cx="1310" cy="796" r="5"/><circle id="tly" cx="1310" cy="808" r="5"/><circle id="tlg" cx="1310" cy="820" r="5"/>`;
+s+=`<g id="people"></g><g id="drone"></g><g id="evtols"></g>`;
+s+=[['wind',198,548],['solar',473,690],['sub',892,578],['grid',815,678],['concert',760,778],['factory',1012,780],['agv',979,810],['dc',1096,790],['telecom',1492,428],['charger',1198,786],['commercial',1676,800],['apartment',2167,808],['home',2294,800],['streetlight',438,818],['traffic',1336,800]].map(a=>hs(...a)).join('');
+const svg=document.getElementById('city');svg.innerHTML=s;
+
+/* ---------- moving things ---------- */
+const NS='http://www.w3.org/2000/svg',mk=(p,html)=>{const g=document.createElementNS(NS,'g');g.innerHTML=html;document.getElementById(p).appendChild(g);return g};
+const car=`${R(0,-30,90,19,'b2',6)}<path class="b1" d="M17-30L30-47H64L77-30Z"/>${R(33,-43,13,10,'win',1)}${R(50,-43,13,10,'win',1)}${wheel(19,-10,9)}${wheel(71,-10,9)}`;
+const scoot=`<path class="b2" d="M6-13H36L42-26H32L28-15H13Z"/><path class="st" stroke-width="2" d="M38-26L42-41H47"/><circle class="b3" cx="23" cy="-46" r="6.5"/><path class="st" stroke-width="3" d="M23-39L21-20L32-17"/>${wheel(9,-8,8)}${wheel(40,-8,8)}`;
+const V={
+ scooter:{w:50,h:'2w',dy:-62,g:scoot},scooter2:{w:50,dy:-62,g:scoot},
+ auto:{w:62,h:'3w',dy:-64,g:`<path class="b1" d="M4-14V-36Q6-48 22-48H40Q56-48 58-36V-14Z" style="fill:#f2c94c"/><path class="b3" d="M8-38Q10-44 22-44H36V-30H8Z"/>${R(4,-18,56,6,'b3',2)}${wheel(14,-9,8)}${wheel(50,-9,8)}`},
+ car:{w:90,h:'car',dy:-62,g:car},car2:{w:90,dy:-62,g:car},
+ bus:{w:160,h:'bus',dy:-66,g:`${R(0,-54,160,44,'b1',8)}${[0,1,2,3,4,5].map(k=>R(10+k*23,-47,17,15,'win',2)).join('')}${R(142,-47,12,24,'win',2)}${R(4,-24,152,3,'acc')}${wheel(30,-10,10)}${wheel(130,-10,10)}`},
+ truck:{w:140,h:'truck',dy:-70,g:`${R(0,-58,100,46,'b1',3)}${R(104,-46,36,34,'b2',6)}${R(118,-42,17,13,'win',2)}${wheel(22,-10,10)}${wheel(48,-10,10)}${wheel(122,-10,10)}`}
+};
+const traffic=[['scooter',1,60],['car',1,520],['bus',1,1100],['auto',1,1750],['truck',2,2100],['car2',2,1300],['scooter2',2,700],['car',2,150]].map(([k,lane,x],i)=>{
+ const v=V[k],showHs=v.h&&!(k==='car'&&lane===2);
+ const el=mk('lane'+lane,(lane===1?`<g>${v.g}</g>`:`<g transform="translate(${v.w} 0) scale(-1 1)">${v.g}</g>`)+(showHs?hs(v.h,v.w/2,v.dy):''));return{el,lane,x,w:v.w}});
+const people=[[300,1,22],[640,-1,20],[1150,1,24],[1420,-1,21],[1900,1,22],[2240,-1,20],[880,1,19],[2000,-1,23]].map(([x,dir,sp],i)=>{
+ const el=mk('people',`<g transform="scale(${dir} 1)">${person(i!==6)}</g>${i===2?hs('phone',0,-76):''}`);
+ el.querySelectorAll('.leg,.arm').forEach(n=>n.style.animationDuration=(14/sp).toFixed(2)+'s');return{el,x,dir,sp}});
+const drone=mk('drone',`<path class="st" d="M-26-4H26M-20-4V-8M20-4V-8"/><ellipse class="b3 rotor" cx="-20" cy="-9" rx="10" ry="2"/><ellipse class="b3 rotor" cx="20" cy="-9" rx="10" ry="2"/>${R(-10,-6,20,10,'b2',3)}<path class="st" d="M0 4V10"/>${R(-6,10,12,10,'b1',1)}${hs('drone',0,-30)}`);
+const evtol=withHs=>`<path class="st" stroke-width="2.5" d="M-38-6H38"/>${[-34,-14,14,34].map(x=>`<path class="st" stroke-width="2" d="M${x}-6V-14"/><ellipse class="b3 rotor" cx="${x}" cy="-15" rx="11" ry="2"/>`).join('')}<path class="b1" d="M-26 0Q-26-10-12-10H16Q30-10 32 2Q30 10 16 10H-12Q-26 10-26 0Z"/><path class="win" d="M14-7Q26-6 28 1H14Z"/><path class="st" d="M-26 0L-36-10M-26 2L-34 10"/>${R(-8,-4,16,7,'acc',2)}${withHs?hs('evtol',0,-36):''}`;
+const ev1=mk('evtols',`<g>${evtol(true)}</g>`),ev2=mk('evtols',`<g transform="scale(-1 1)">${evtol(false)}</g>`);
+const rocket=document.getElementById('rocket'),flame=document.getElementById('flame'),TL=['tlr','tly','tlg'].map(i=>document.getElementById(i));
+
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,t=0,last=performance.now();
+const pauseBtn=document.getElementById('pause');
+function setPause(p){paused=p;svg.classList.toggle('paused',p);pauseBtn.textContent=p?'Play motion':'Pause motion';pauseBtn.classList.toggle('on',p)}
+pauseBtn.onclick=()=>setPause(!paused);setPause(paused);
+const tr=(el,x,y)=>el.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+function place(){
+ traffic.forEach(v=>tr(v.el,v.x,v.lane===1?894:934));
+ people.forEach(p=>tr(p.el,p.x,978));
+ tr(drone,2330+90*Math.sin(t*.35),560+14*Math.sin(t*1.3));
+ const a=(t*.045)%1,b=(t*.035+.5)%1;tr(ev1,900+a*1600,250+30*Math.sin(t*.6));tr(ev2,2500-b*1700,190+22*Math.sin(t*.5+1));
+ const rc=t%16,k=rc<10?0:(rc-10)/6;tr(rocket,0,-k*k*950);flame.setAttribute('opacity',rc<9.4?0:1);
+ const lc=t%11,on=lc<5?2:lc<6.5?1:0;TL.forEach((c,i)=>c.setAttribute('fill',i===on?['#e5483b','#f2b632','#2fb36b'][i]:'var(--b2)'));
+}
+function frame(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
+ if(!paused){t+=dt;
+  traffic.forEach(v=>{if(v.lane===1){v.x+=dt*62;if(v.x>2550)v.x=-v.w-50}else{v.x-=dt*52;if(v.x<-v.w-50)v.x=2550}});
+  people.forEach(p=>{p.x+=p.dir*p.sp*dt;if(p.x>2520)p.x=-20;if(p.x<-20)p.x=2520})}
+ place();requestAnimationFrame(frame)}
+place();requestAnimationFrame(frame);
+
+/* ---------- panning ---------- */
+const wrap=document.getElementById('wrap');
+function fit(){svg.style.width=(wrap.clientHeight*2.5)+'px'}
+new ResizeObserver(fit).observe(wrap);fit();
+const D=[['Energy park',0],['Grid',480],['Industry',880],['Downtown',1220],['Tech park',1570],['Township',1900],['Solar villas',2200],['Spaceport',2300]];
+const dEl=document.getElementById('districts');
+dEl.innerHTML=D.map(([n,x])=>`<button class="btn" data-x="${x}">${n}</button>`).join('');
+const sc=()=>wrap.clientHeight/1000;
+dEl.onclick=e=>{const b=e.target.closest('[data-x]');if(b)wrap.scrollTo({left:+b.dataset.x*sc()-20,behavior:'smooth'})};
+document.getElementById('left').onclick=()=>wrap.scrollBy({left:-wrap.clientWidth*.7,behavior:'smooth'});
+document.getElementById('right').onclick=()=>wrap.scrollBy({left:wrap.clientWidth*.7,behavior:'smooth'});
+let drag=null,moved=false;
+wrap.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;drag={x:e.clientX,l:wrap.scrollLeft};moved=false});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>4){moved=true;wrap.classList.add('drag')}wrap.scrollLeft=drag.l-dx});
+addEventListener('pointerup',()=>{drag=null;wrap.classList.remove('drag')});
+
+/* ---------- panel ---------- */
+const panel=document.getElementById('panel'),tip=document.getElementById('tip');let cur=null;
+const cats=[...new Set(H.map(h=>h.cat))];
+function home(){
+ panel.innerHTML=`<p class="kick">${H.length} battery applications</p><h2>Every battery in the city</h2>
+ <p>Power flows from wind and solar through the grid to industry, homes, offices and vehicles. Drag or use the district buttons to explore, then tap a battery marker.</p>
+ ${cats.map(g=>`<h3>${g}</h3><ul class="grp">${H.filter(h=>h.cat===g).map(h=>`<li><button data-id="${h.id}"><i></i>${esc(h.n)}</button></li>`).join('')}</ul>`).join('')}`}
+function show(id){
+ const h=byId[id],i=H.indexOf(h),prev=H[(i-1+H.length)%H.length],next=H[(i+1)%H.length];
+ const rows=h.specs.length?h.specs:[['Typical chemistry','—'],['Pack voltage and capacity','—'],['Key components','—'],['Suppliers on Netwerk','—']];
+ panel.innerHTML=`<p class="kick">${esc(h.cat)}</p><h2>${esc(h.n)}</h2><p>${esc(h.d)}</p>
+ <h3>Pack data</h3><table class="spec">${rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>
+ ${h.specs.length?'':'<p class="note">Data to be added.</p>'}
+ <div class="nav"><button class="btn" data-id="${prev.id}">← ${esc(prev.n)}</button><button class="btn" data-id="${next.id}">${esc(next.n)} →</button></div>
+ <div class="nav"><button class="btn" id="all">All applications</button></div>`;panel.scrollTop=0}
+function locate(id){const g=svg.querySelector(`.hs[data-id="${id}"]`);if(!g)return;const r=g.getBoundingClientRect(),w=wrap.getBoundingClientRect();
+ if(r.left<w.left+40||r.right>w.right-40)wrap.scrollTo({left:wrap.scrollLeft+r.left-w.left-w.width/2,behavior:'smooth'})}
+function sel(id,fromList){cur=id;svg.querySelectorAll('.hs').forEach(g=>g.classList.toggle('on',g.dataset.id===id));if(id){show(id);if(fromList)locate(id)}else home()}
+svg.addEventListener('click',e=>{if(moved)return;const g=e.target.closest('.hs');if(g)sel(g.dataset.id)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.hs');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel(g.dataset.id)}});
+panel.addEventListener('click',e=>{if(e.target.closest('#all'))return sel(null);const b=e.target.closest('[data-id]');if(b)sel(b.dataset.id,true)});
+svg.addEventListener('pointermove',e=>{const g=e.target.closest('.hs');if(!g||drag){tip.style.opacity=0;return}tip.textContent=byId[g.dataset.id].n;tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY-30)+'px';tip.style.opacity=1});
+svg.addEventListener('pointerleave',()=>tip.style.opacity=0);
+addEventListener('keydown',e=>{if(e.key==='Escape')sel(null)});
+home();
+}
+</script>
+</body>
+</html>
